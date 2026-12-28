@@ -22,22 +22,17 @@ export async function POST(request: Request) {
     const parsed = chatRequestSchema.safeParse(body);
 
     if (!parsed.success) {
-      return Response.json(
-        { error: "Invalid chat request." },
-        { status: 400 }
-      );
+      return Response.json({ error: "Invalid chat request." }, { status: 400 });
     }
 
     // 3. Convert UI messages to model messages
     const messages = await convertToModelMessages(
-      parsed.data.messages as UIMessage[]
+      parsed.data.messages as UIMessage[],
     );
 
     // 4. Start Gemini streaming
     const result = streamText({
-      model: google(
-        process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite"
-      ),
+      model: google(process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite"),
 
       system: `
         You are FinSight AI, an enterprise regulatory
@@ -70,13 +65,12 @@ export async function POST(request: Request) {
         stream: result.stream,
       }),
     });
-
   } catch (error) {
     console.error("Chat API error:", error);
 
     return Response.json(
       { error: "Unable to process chat request." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
