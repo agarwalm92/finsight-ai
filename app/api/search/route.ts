@@ -1,6 +1,7 @@
 
 import { z } from "zod";
-import { searchSimilarChunks } from "@/lib/retrieval/vector-search";
+//import { searchSimilarChunks } from "@/lib/retrieval/vector-search";
+import { searchHybridChunks } from "@/lib/retrieval/hybrid-search";
 
 const searchSchema = z.object({
   question: z.string().trim().min(3).max(2000),
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
 
   // Step 3: Perform semantic search
   try {
-    const results = await searchSimilarChunks(
+    const results = await searchHybridChunks(
       question,
       documentId,
       limit
